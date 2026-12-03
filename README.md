@@ -6,6 +6,7 @@
 
 - 地址：<https://github.com/ancsemi/Haven>
 - 版本：v4.31.1（提交 `947aef364959e3ebf2e2420cceaa70921e6f0e18`），以 git 子模块固定在 `upstream/`
+- 迁移分支：<https://github.com/sxsp/Haven>（公开 fork）的 `dopame` 分支；`upstream/` 子模块 URL 指向该 fork，基线仍是 `ancsemi/Haven` v4.31.1
 - 许可证：AGPL-3.0，根目录 `LICENSE` 与 `upstream/LICENSE` 完全一致
 - 技术栈：Node.js 22–26、Express 4.21、Socket.IO 4.8、better-sqlite3 12（默认 SQLite，另有一个未完成的 PostgreSQL 预览）、bcryptjs；前端为原生 JavaScript。私信端到端加密在浏览器里完成：ECDH P-256 → HKDF-SHA256 → AES-256-GCM，私钥用 PBKDF2 包装。
 
