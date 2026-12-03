@@ -8,7 +8,7 @@
   "public": "upstream/public",
   "backend": { "entry": "src/server.ts", "port": 3000 },
   "multiple": true,
-  "capabilities": {},
+  "capabilities": { "open": true },
   "optional": [],
   "services": [],
   "requests": [],

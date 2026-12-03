@@ -1,0 +1,85 @@
+From 6399d652664af53783d1ffa031666c618411ebb0 Mon Sep 17 00:00:00 2001
+From: sxsp <gzsxsp@163.com>
+Date: Thu, 3 Dec 2026 15:56:26 +0800
+Subject: [PATCH 6/6] dopame: keep each window's session separate
+
+LocalStorage is shared by all windows, so two logged-in accounts overwrote each other. Keep the live token and user in sessionStorage behind the same keys, leaving only the last account in localStorage.
+---
+ public/app.html             |  1 +
+ public/index.html           |  1 +
+ public/js/window-session.js | 39 +++++++++++++++++++++++++++++++++++++
+ 3 files changed, 41 insertions(+)
+ create mode 100644 public/js/window-session.js
+
+diff --git a/public/app.html b/public/app.html
+index b579601..2b37a05 100644
+--- a/public/app.html
++++ b/public/app.html
+@@ -14,6 +14,7 @@
+   <script src="/js/theme-compat.js?v=4.24.18"></script>
+   <script src="/js/theme-init.js?v=4.27.20"></script>
+   <script src="/js/haven-subtle.js"></script>
++  <script src="/js/window-session.js"></script>
+ </head>
+ <body data-haven-page="app">
+ 
+diff --git a/public/index.html b/public/index.html
+index faae262..8e6e58b 100644
+--- a/public/index.html
++++ b/public/index.html
+@@ -10,6 +10,7 @@
+   <script src="/js/theme-compat.js"></script>
+   <script src="/js/theme-init.js"></script>
+   <script src="/js/haven-subtle.js"></script>
++  <script src="/js/window-session.js"></script>
+ </head>
+ <body class="auth-page" data-haven-page="auth">
+ 
+diff --git a/public/js/window-session.js b/public/js/window-session.js
+new file mode 100644
+index 0000000..e5eda2b
+--- /dev/null
++++ b/public/js/window-session.js
+@@ -0,0 +1,39 @@
++// Dopame shares localStorage between all windows of an app, so two windows
++// logged into different accounts would overwrite each other's token. Keep the
++// live token and user in sessionStorage (per window) and only the last
++// account in localStorage, behind the same keys the app already uses.
++//
++// Note: Dopame drops sessionStorage on reload, so a reload falls back to the
++// last account in localStorage. Window identity survives navigation, which is
++// what switching accounts between windows needs.
++(function () {
++  if (window.__havenWindowSession) return;
++  window.__havenWindowSession = true;
++
++  const SCOPED = new Set(['haven_token', 'haven_user']);
++  const proto = Storage.prototype;
++  const getItem = proto.getItem;
++  const setItem = proto.setItem;
++  const removeItem = proto.removeItem;
++  const isLocal = (storage) => storage === window.localStorage;
++
++  proto.getItem = function (key) {
++    if (isLocal(this) && SCOPED.has(key)) {
++      const scoped = window.sessionStorage.getItem(key);
++      return scoped !== null ? scoped : getItem.call(this, key);
++    }
++    return getItem.call(this, key);
++  };
++  proto.setItem = function (key, value) {
++    if (isLocal(this) && SCOPED.has(key)) {
++      try { window.sessionStorage.setItem(key, String(value)); } catch { /* storage unavailable */ }
++    }
++    return setItem.call(this, key, value);
++  };
++  proto.removeItem = function (key) {
++    if (isLocal(this) && SCOPED.has(key)) {
++      try { window.sessionStorage.removeItem(key); } catch { /* storage unavailable */ }
++    }
++    return removeItem.call(this, key);
++  };
++})();
+-- 
+2.50.1 (Apple Git-155)
+
