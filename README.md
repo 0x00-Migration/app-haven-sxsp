@@ -1,6 +1,6 @@
 # Haven for Dopame OS
 
-> 迁移进行中：阶段 2 完成，`acdev dev` 可打开 Haven 登录页；浏览器加密与双账号适配尚未开始。
+> 迁移进行中：阶段 3 完成，注册/登录与私信密钥的纯 JS 加密已跑通；双账号多窗口适配尚未开始。
 
 ## 原项目
 
@@ -21,13 +21,14 @@
 | 数据层：`better-sqlite3` → Bun 内置 `bun:sqlite` | 完成（`patches/0001-bun-sqlite*`） |
 | 后端适配：`entry: "/"`、`src/server.ts`、数据目录、AF_UNIX 监听 | 完成（`patches/0002-dopame-load-pages-and-assets-*`） |
 | 静态资源：`public` 进 `web/`、`HAVEN_WEB_ROOT`、自带 Socket.IO 客户端 | 完成（同上） |
-| 浏览器加密、双窗口/双账号、actions | 未开始 |
+| 浏览器加密：纯 JS `crypto.subtle` 兼容层（PBKDF2/HKDF/ECDH/ECDSA/AES-GCM） | 完成（`patches/0004-*`） |
+| 双窗口/双账号、actions | 未开始 |
 
 迁移按“一个补丁一件事”拆分，落地后在本节登记补丁文件名与原因：
 
 1. 后端适配：Haven 的 `server.js` 由 Dopame 的 Bun 后端入口拉起；`HAVEN_DATA_DIR` 指到应用数据目录；资源改从 `HAVEN_WEB_ROOT`（包内 `web/`）读取；`listen()` 交给运行时改写为 `$ACDE_APP_SOCKETS` 下的 AF_UNIX 套接字。已完成（`patches/0002`）。
 2. 数据库：继续用 SQLite，驱动从 `better-sqlite3` 换成 Bun 内置 `bun:sqlite`（进程内，无随包服务；数据文件在应用数据目录）。已完成（`patches/0001`）。
-3. 浏览器加密：Dopame 的 `crypto.subtle` 只提供 `digest`，把 `public/js/auth.js`、`public/js/e2e.js`、`public/js/e2e-group.js` 里的 PBKDF2、ECDH、ECDSA、AES-GCM 换成纯 JavaScript 实现，保持密文格式与密钥流程不变。待做。
+3. 浏览器加密：Dopame 的 `crypto.subtle` 只提供 `digest`，把 `public/js/auth.js`、`public/js/e2e.js`、`public/js/e2e-group.js` 里的 PBKDF2、ECDH、ECDSA、AES-GCM 换成纯 JavaScript 实现，保持密文格式与密钥流程不变。已完成（`patches/0004`；兼容层随包为 `public/js/haven-subtle.js`，源码 `src/crypto/haven-subtle.js`）。Dopame 导航会清空 sessionStorage，登录页把一次性包装密钥暂存到 localStorage，应用页读取后立即删除。
 4. 页面限制适配：没有 Service Worker、WebRTC、MediaSource；`confirm()`/`prompt()` 换成页面内对话框；去掉语音与屏幕共享入口（不在验收清单内）。待做。
 5. 外部链接：应用窗口没有地址栏，在页面内提供“用浏览器打开”的入口。待做。
 6. 打包清单：静态资源走 `public` 配置进 `web/`；插件/主题目录改到可写的数据目录；Socket.IO 客户端随包（`public/js/socket.io.min.js`）。已完成（`patches/0002`）。

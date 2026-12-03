@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "acdev dev",
     "build": "acdev build",
-    "check": "acdev check"
+    "check": "acdev check",
+    "build:crypto": "bun scripts/build-crypto.mjs"
   },
   "dependencies": {
     "@ruffle-rs/ruffle": "0.6.0",
@@ -29,7 +30,10 @@
     "yauzl": "^3.4.0"
   },
   "devDependencies": {
-    "@acde/api": "https://pkgs.dopame.ai/acdev/0.1.3/acde-api-0.1.3.tar.gz"
+    "@acde/api": "https://pkgs.dopame.ai/acdev/0.1.3/acde-api-0.1.3.tar.gz",
+    "@noble/ciphers": "^2.4.0",
+    "@noble/curves": "^2.4.0",
+    "@noble/hashes": "^2.4.0"
   },
   "packageManager": "bun@1.4.5"
 }
