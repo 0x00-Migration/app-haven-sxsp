@@ -1,7 +1,7 @@
 From 0b527829d88ad51560cb9026f3d6923bf4c087ff Mon Sep 17 00:00:00 2001
 From: sxsp <gzsxsp@163.com>
 Date: Thu, 3 Dec 2026 16:38:12 +0800
-Subject: [PATCH 11/12] dopame: scroll the profile editor inside its card
+Subject: [PATCH 11/13] dopame: scroll the profile editor inside its card
 
 Move the edit-profile fields into an inner scroller with rounded clipping, so the runtime's outer modal scrollport cannot paint content over the card edge.
 ---

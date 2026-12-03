@@ -1,0 +1,28 @@
+From 38a1d9e112cf5409fc07c342637c0179823c4649 Mon Sep 17 00:00:00 2001
+From: sxsp <gzsxsp@163.com>
+Date: Thu, 3 Dec 2026 16:46:33 +0800
+Subject: [PATCH 13/13] dopame: keep the Embers canvas behind the page
+
+The runtime paints the fixed ember canvas over the login content. Hide it; the static glow gradients still carry the theme.
+---
+ public/js/dopame-platform.js | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/public/js/dopame-platform.js b/public/js/dopame-platform.js
+index 9fb49d3..bd07184 100644
+--- a/public/js/dopame-platform.js
++++ b/public/js/dopame-platform.js
+@@ -77,6 +77,10 @@ style.textContent = `
+   [data-theme="darksouls"] .main::before,
+   [data-theme="darksouls"] .main::after,
+   [data-theme="darksouls"] .sidebar::after { animation: none !important; }
++  /* The ember canvas is a fixed full-window layer; the runtime paints it
++     over the page (opaque black) instead of behind it. Hide the canvas and
++     keep the static glow gradients. */
++  #fx-ds-embers { display: none !important; }
+ 
+   /* Packaged app: these admin panels manage the host machine or download
+      updates; neither exists here. */
+-- 
+2.50.1 (Apple Git-155)
+

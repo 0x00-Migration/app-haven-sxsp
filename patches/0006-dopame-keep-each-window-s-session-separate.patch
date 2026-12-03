@@ -1,7 +1,7 @@
 From 6399d652664af53783d1ffa031666c618411ebb0 Mon Sep 17 00:00:00 2001
 From: sxsp <gzsxsp@163.com>
 Date: Thu, 3 Dec 2026 15:56:26 +0800
-Subject: [PATCH 06/12] dopame: keep each window's session separate
+Subject: [PATCH 06/13] dopame: keep each window's session separate
 
 LocalStorage is shared by all windows, so two logged-in accounts overwrote each other. Keep the live token and user in sessionStorage behind the same keys, leaving only the last account in localStorage.
 ---
