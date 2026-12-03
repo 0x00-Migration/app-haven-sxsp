@@ -1,7 +1,7 @@
 From ff3061d5a65f54ea49da00c1373d53b425d68517 Mon Sep 17 00:00:00 2001
 From: sxsp <gzsxsp@163.com>
 Date: Thu, 3 Dec 2026 15:12:42 +0800
-Subject: [PATCH 4/9] dopame: pure-JS WebCrypto shim for encrypted DMs
+Subject: [PATCH 04/10] dopame: pure-JS WebCrypto shim for encrypted DMs
 
 Dopame only implements crypto.subtle.digest. Ship a structured-cloneable @noble-backed subset (PBKDF2, HKDF, ECDH, ECDSA, AES-GCM) loaded before Haven's scripts, and hand the one-time wrapping key to the app through localStorage because navigation clears sessionStorage.
 ---
