@@ -1,0 +1,67 @@
+From 0b527829d88ad51560cb9026f3d6923bf4c087ff Mon Sep 17 00:00:00 2001
+From: sxsp <gzsxsp@163.com>
+Date: Thu, 3 Dec 2026 16:38:12 +0800
+Subject: [PATCH 11/11] dopame: scroll the profile editor inside its card
+
+Move the edit-profile fields into an inner scroller with rounded clipping, so the runtime's outer modal scrollport cannot paint content over the card edge.
+---
+ public/app.html              |  2 ++
+ public/js/dopame-platform.js | 19 +++++++++++++++++--
+ 2 files changed, 19 insertions(+), 2 deletions(-)
+
+diff --git a/public/app.html b/public/app.html
+index 3d204b8..f17ae3c 100644
+--- a/public/app.html
++++ b/public/app.html
+@@ -1227,6 +1227,7 @@
+   <!-- Rename / Profile Modal -->
+   <div class="modal-overlay" id="rename-modal" style="display:none">
+     <div class="modal">
++      <div class="profile-modal-scroll">
+       <h3 data-i18n="modals.edit_profile.title">Edit Profile</h3>
+ 
+       <!-- Avatar: first and largest -->
+@@ -1365,6 +1366,7 @@
+         <button class="btn-sm" id="cancel-rename-btn" data-i18n="modals.common.cancel">Cancel</button>
+         <button class="btn-sm btn-accent" id="save-rename-btn" data-i18n="modals.common.save">Save</button>
+       </div>
++      </div>
+     </div>
+   </div>
+ 
+diff --git a/public/js/dopame-platform.js b/public/js/dopame-platform.js
+index d51a7b0..b132369 100644
+--- a/public/js/dopame-platform.js
++++ b/public/js/dopame-platform.js
+@@ -47,11 +47,26 @@ style.textContent = `
+   /* The runtime's scroller paints children past the card edge while the
+      profile editor is scrolled. Force a paint clip on the two profile
+      surfaces so nothing can render outside the rounded card. */
+-  #rename-modal .modal, .profile-popup {
++  #rename-modal .modal {
++    padding: 0;
++    overflow: hidden;
++    display: flex;
++    flex-direction: column;
++  }
++  #rename-modal .profile-modal-scroll {
++    flex: 1 1 auto;
++    min-height: 0;
++    width: 100%;
++    box-sizing: border-box;
++    overflow-x: hidden;
++    overflow-y: auto;
++    padding: 1.75rem;
++    border-radius: 0.75rem;
+     contain: paint;
+     overscroll-behavior: contain;
++    clip-path: inset(0 round 0.75rem);
+   }
+-  #rename-modal .modal { overflow-x: hidden; overflow-y: auto; }
++  .profile-popup { contain: paint; overscroll-behavior: contain; }
+ 
+   /* Packaged app: these admin panels manage the host machine or download
+      updates; neither exists here. */
+-- 
+2.50.1 (Apple Git-155)
+

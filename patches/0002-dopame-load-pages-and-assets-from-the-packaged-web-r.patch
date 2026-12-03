@@ -1,7 +1,7 @@
 From b3768a121807f790f4cc0330ecee10fa2a31bf24 Mon Sep 17 00:00:00 2001
 From: sxsp <gzsxsp@163.com>
 Date: Thu, 3 Dec 2026 14:53:14 +0800
-Subject: [PATCH 02/10] dopame: load pages and assets from the packaged web
+Subject: [PATCH 02/11] dopame: load pages and assets from the packaged web
  root
 
 Bun.build inlines __dirname, so read public/ through HAVEN_WEB_ROOT, keep themes/plugins in the writable data directory, and ship the Socket.IO client as a static file (serveClient: false).
