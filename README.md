@@ -1,6 +1,6 @@
 # Haven for Dopame OS
 
-> 迁移进行中：已完成阶段 1（`bun:sqlite`），`src/` 仍是 acdev 模板；运行时适配从阶段 2 开始。
+> 迁移进行中：阶段 2 完成，`acdev dev` 可打开 Haven 登录页；浏览器加密与双账号适配尚未开始。
 
 ## 原项目
 
@@ -12,32 +12,34 @@
 
 ## 改了什么
 
-已完成仓库骨架：
+迁移进度：
 
 | 项 | 状态 |
 | --- | --- |
 | `upstream/` 子模块固定到 v4.31.1（fork `sxsp/Haven` 的 `dopame` 分支） | 完成 |
 | 根目录 `README.md`、`LICENSE`、`.gitignore`（忽略 `local_docs/`） | 完成 |
-| 数据层：`better-sqlite3` → Bun 内置 `bun:sqlite` | 完成（`patches/0001-bun-sqlite.patch`） |
-| `src/` 适配层、`acde.config.jsonc` 后端 | 未开始（`src/` 仍是 acdev 模板） |
+| 数据层：`better-sqlite3` → Bun 内置 `bun:sqlite` | 完成（`patches/0001-bun-sqlite*`） |
+| 后端适配：`entry: "/"`、`src/server.ts`、数据目录、AF_UNIX 监听 | 完成（`patches/0002-dopame-load-pages-and-assets-*`） |
+| 静态资源：`public` 进 `web/`、`HAVEN_WEB_ROOT`、自带 Socket.IO 客户端 | 完成（同上） |
+| 浏览器加密、双窗口/双账号、actions | 未开始 |
 
 迁移按“一个补丁一件事”拆分，落地后在本节登记补丁文件名与原因：
 
-1. 后端适配：Haven 的 `server.js` 由 Dopame 的 Bun 后端入口拉起；数据、上传、证书等目录改到应用数据目录；`listen()` 交给运行时改写为 `$ACDE_APP_SOCKETS` 下的 AF_UNIX 套接字。
-2. 数据库：继续用 SQLite，驱动从 `better-sqlite3` 换成 Bun 内置 `bun:sqlite`（进程内，无随包服务；数据文件在应用数据目录）。
-3. 浏览器加密：Dopame 的 `crypto.subtle` 只提供 `digest`，把 `public/js/auth.js`、`public/js/e2e.js`、`public/js/e2e-group.js` 里的 PBKDF2、ECDH、ECDSA、AES-GCM 换成纯 JavaScript 实现，保持密文格式与密钥流程不变。
-4. 页面限制适配：没有 Service Worker、WebRTC、MediaSource；`confirm()`/`prompt()` 换成页面内对话框；去掉语音与屏幕共享入口（不在验收清单内）。
-5. 外部链接：应用窗口没有地址栏，在页面内提供“用浏览器打开”的入口。
-6. 打包清单：按 `backend.files` 带上运行时按目录读取的资源（迁移脚本、静态资源、模板等）。
+1. 后端适配：Haven 的 `server.js` 由 Dopame 的 Bun 后端入口拉起；`HAVEN_DATA_DIR` 指到应用数据目录；资源改从 `HAVEN_WEB_ROOT`（包内 `web/`）读取；`listen()` 交给运行时改写为 `$ACDE_APP_SOCKETS` 下的 AF_UNIX 套接字。已完成（`patches/0002`）。
+2. 数据库：继续用 SQLite，驱动从 `better-sqlite3` 换成 Bun 内置 `bun:sqlite`（进程内，无随包服务；数据文件在应用数据目录）。已完成（`patches/0001`）。
+3. 浏览器加密：Dopame 的 `crypto.subtle` 只提供 `digest`，把 `public/js/auth.js`、`public/js/e2e.js`、`public/js/e2e-group.js` 里的 PBKDF2、ECDH、ECDSA、AES-GCM 换成纯 JavaScript 实现，保持密文格式与密钥流程不变。待做。
+4. 页面限制适配：没有 Service Worker、WebRTC、MediaSource；`confirm()`/`prompt()` 换成页面内对话框；去掉语音与屏幕共享入口（不在验收清单内）。待做。
+5. 外部链接：应用窗口没有地址栏，在页面内提供“用浏览器打开”的入口。待做。
+6. 打包清单：静态资源走 `public` 配置进 `web/`；插件/主题目录改到可写的数据目录；Socket.IO 客户端随包（`public/js/socket.io.min.js`）。已完成（`patches/0002`）。
 
 ## 服务
 
-- 随包带的：PostgreSQL（计划）。由 JS 后端作为子进程启动，仅通过 `$ACDE_APP_SOCKETS` 下的 AF_UNIX 套接字通信；版本在对应补丁中固定，数据写在应用数据目录。当前 upstream 默认仍是 SQLite，尚未接入。
+- 随包带的：无。数据库是进程内 SQLite（Bun 内置驱动），上传文件写在应用数据目录，不启动额外进程。
 - 现场安装的：无。不依赖 MongoDB、Elasticsearch 等需使用者自行安装的服务。
 
 ## 核心功能怎么验
 
-迁移完成后按以下步骤逐条验收：
+登录页与静态资源已可在 Dopame 运行时打开；下列核心功能的验收在相应阶段完成后逐条执行。
 
 1. 两个账号注册：启动应用 → 用用户名 A 注册并进入 → 退出登录 → 用用户名 B 注册并进入。两个账号都能正常登录，互不覆盖。
 2. 建服务器和频道：A 创建服务器并取得邀请码 → B 用邀请码加入 → A 创建文字频道 → B 能看到该服务器与频道并进入。
