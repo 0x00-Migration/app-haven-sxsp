@@ -1,6 +1,6 @@
 # Haven for Dopame OS
 
-> 迁移进行中：阶段 7 完成，私信端到端加密双账号收发、服务端密文存储与重启后解密均通过；总管 actions 尚未开始。
+> 迁移进行中：阶段 8 完成，语音/屏幕共享入口已隐藏，外链走系统浏览器，一次性弹窗与不可用的管理面板已处理；总管 actions 尚未开始。
 
 ## 原项目
 
@@ -26,6 +26,7 @@
 | 每窗口会话：token/user 存 sessionStorage，localStorage 只留最近账号 | 完成（`patches/0006-*`） |
 | 图片：上传到应用数据目录、消息引用 `/uploads/…`、双账号可见 | 完成（无代码补丁，复用上游上传链路） |
 | 私信 E2E：按 `userId` 隔离 IndexedDB 密钥，双账号互发、服务端仅存密文 | 完成（`patches/0007-*`） |
+| 平台限制：隐藏语音/屏幕共享、外链系统浏览器、隐藏更新/DDNS/隧道/FCM/扩展面板、抑制一次性弹窗 | 完成（`patches/0008-*`） |
 | 总管 actions | 未开始 |
 
 迁移按“一个补丁一件事”拆分，落地后在本节登记补丁文件名与原因：
@@ -33,8 +34,8 @@
 1. 后端适配：Haven 的 `server.js` 由 Dopame 的 Bun 后端入口拉起；`HAVEN_DATA_DIR` 指到应用数据目录；资源改从 `HAVEN_WEB_ROOT`（包内 `web/`）读取；`listen()` 交给运行时改写为 `$ACDE_APP_SOCKETS` 下的 AF_UNIX 套接字。已完成（`patches/0002`）。
 2. 数据库：继续用 SQLite，驱动从 `better-sqlite3` 换成 Bun 内置 `bun:sqlite`（进程内，无随包服务；数据文件在应用数据目录）。已完成（`patches/0001`）。
 3. 浏览器加密：Dopame 的 `crypto.subtle` 只提供 `digest`，把 `public/js/auth.js`、`public/js/e2e.js`、`public/js/e2e-group.js` 里的 PBKDF2、ECDH、ECDSA、AES-GCM 换成纯 JavaScript 实现，保持密文格式与密钥流程不变。已完成（`patches/0004`；兼容层随包为 `public/js/haven-subtle.js`，源码 `src/crypto/haven-subtle.js`）。Dopame 导航会清空 sessionStorage，登录页把一次性包装密钥暂存到 localStorage，应用页读取后立即删除。IndexedDB 的密钥按 `userId` 分槽（`pub:<id>`/`priv:<id>`），同一应用的两个账号不会互相覆盖。
-4. 页面限制适配：没有 Service Worker、WebRTC、MediaSource；`confirm()`/`prompt()` 换成页面内对话框；去掉语音与屏幕共享入口（不在验收清单内）。待做。
-5. 外部链接：应用窗口没有地址栏，在页面内提供“用浏览器打开”的入口。待做。
+4. 页面限制适配：没有 Service Worker、WebRTC、MediaSource；`confirm()`/`prompt()` 换成页面内对话框；隐藏语音与屏幕共享入口（不在验收清单内）。已完成（`patches/0008`；脚本保留以免 `VoiceManager` 引用报错，只隐藏入口）。
+5. 外部链接：应用窗口没有地址栏，页面内 `http(s)` 外链交给 `acde:open` 的 `open-link`，不改变应用窗口地址。已完成（`patches/0008`）。
 6. 打包清单：静态资源走 `public` 配置进 `web/`；插件/主题目录改到可写的数据目录；Socket.IO 客户端随包（`public/js/socket.io.min.js`）。已完成（`patches/0002`）。
 7. 样式：Dopame 渲染器不跟进 `@import`，后端把 `style.css` 的导入按原顺序内联到 `/css/haven.css`，页面改用它。已完成（`patches/0003`）。
 

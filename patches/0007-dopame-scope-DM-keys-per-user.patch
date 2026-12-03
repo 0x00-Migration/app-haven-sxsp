@@ -1,7 +1,7 @@
 From f28de7f6592307af50330d0a94f89394fd2a23fa Mon Sep 17 00:00:00 2001
 From: sxsp <gzsxsp@163.com>
 Date: Thu, 3 Dec 2026 16:13:12 +0800
-Subject: [PATCH 7/7] dopame: scope DM keys per user
+Subject: [PATCH 7/8] dopame: scope DM keys per user
 
 IndexedDB is shared by every account in the app. Store pub/priv and the regenerate cooldown under <key>:<userId> so two logged-in accounts keep their own E2E key pairs.
 ---

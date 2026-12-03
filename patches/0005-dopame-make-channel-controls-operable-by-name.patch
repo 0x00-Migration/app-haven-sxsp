@@ -1,7 +1,7 @@
 From 34bf64bb45544b967d8423355fc19ebe25ca619f Mon Sep 17 00:00:00 2001
 From: sxsp <gzsxsp@163.com>
 Date: Thu, 3 Dec 2026 15:19:33 +0800
-Subject: [PATCH 5/7] dopame: make channel controls operable by name
+Subject: [PATCH 5/8] dopame: make channel controls operable by name
 
 Channel and DM rows are now buttons with aria-labels and Enter/Space activation; the create and join inputs and the create button have accessible names.
 ---

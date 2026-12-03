@@ -1,0 +1,108 @@
+From ab6b6052250c896a592c26d7638120e2e434aa46 Mon Sep 17 00:00:00 2001
+From: sxsp <gzsxsp@163.com>
+Date: Thu, 3 Dec 2026 16:17:45 +0800
+Subject: [PATCH 8/8] dopame: adapt the page to the runtime limits
+
+Hide voice/screen-share entry points (no WebRTC), route external links through acde:open, hide host/update admin panels, and seed the one-time promo flags so they stop covering the sidebar.
+---
+ public/app.html              |  1 +
+ public/index.html            |  1 +
+ public/js/dopame-platform.js | 63 ++++++++++++++++++++++++++++++++++++
+ 3 files changed, 65 insertions(+)
+ create mode 100644 public/js/dopame-platform.js
+
+diff --git a/public/app.html b/public/app.html
+index 2b37a05..3d204b8 100644
+--- a/public/app.html
++++ b/public/app.html
+@@ -5671,6 +5671,7 @@
+   <!-- Shared with the server (src/automod.js requires the same file) so both
+        sides reach identical verdicts on a link. Must load before app.js. -->
+   <script src="/js/automod-rules.js?v=4.29.8"></script>
++  <script type="module" src="/js/dopame-platform.js"></script>
+   <script type="module" src="/js/app.js?v=4.31.7441"></script>
+   <script src="/js/plugin-loader.js?v=4.29.63"></script>
+   <script src="/js/modules/stream-debug.js?v=4.21.0"></script>
+diff --git a/public/index.html b/public/index.html
+index 8e6e58b..f32467d 100644
+--- a/public/index.html
++++ b/public/index.html
+@@ -539,5 +539,6 @@
+   <script src="/js/theme.js"></script>
+   <script src="/js/auth.js?v=5"></script>
+   <script src="/js/password-eye.js?v=3.17.1"></script>
++  <script type="module" src="/js/dopame-platform.js"></script>
+ </body>
+ </html>
+diff --git a/public/js/dopame-platform.js b/public/js/dopame-platform.js
+new file mode 100644
+index 0000000..0cb2fd1
+--- /dev/null
++++ b/public/js/dopame-platform.js
+@@ -0,0 +1,63 @@
++// Dopame platform adaptations for the app page.
++//
++// - The runtime has no WebRTC: hide every voice/screen-share entry point so
++//   nobody can start a call that cannot connect. The scripts stay loaded, so
++//   references such as `new VoiceManager(...)` keep working.
++// - External links open in the system browser through acde:open instead of
++//   navigating the app window (which has no address bar).
++// - Hide network/update admin panels that cannot work inside a packaged app
++//   (self-update, DDNS, tunnel, FCM, extension updates).
++// - Mark the one-time promos as seen so they stop covering the sidebar.
++
++const flags = {
++  haven_desktop_promo_dismissed: '1',
++  haven_ab_promo_nodisplay: '1',
++  haven_recovery_notice_v1: '1',
++}
++for (const [key, value] of Object.entries(flags)) {
++  try { if (localStorage.getItem(key) === null) localStorage.setItem(key, value) } catch { /* storage unavailable */ }
++}
++// Let the app's one-time legacy-pref migration run again so these flags reach
++// the server-side prefs even for browsers that already migrated once.
++try { localStorage.removeItem('haven_promo_prefs_migrated') } catch { /* storage unavailable */ }
++
++const style = document.createElement('style')
++style.textContent = `
++  /* No WebRTC in the Dopame runtime. */
++  #voice-bar, #voice-panel, #voice-settings-panel, #voice-join-btn,
++  #voice-join-mobile, #voice-active-indicator, #right-sidebar-voice,
++  #voice-mute-btn, #voice-deafen-btn, #voice-mute-btn-header,
++  #voice-deafen-btn-header, #voice-btn, #voice-record-bar,
++  .voice-controls, .sb-sidebar { display: none !important; }
++  label.checkbox-row:has(#new-channel-voice) { display: none !important; }
++  #update-banner { display: none !important; }
++
++  /* Packaged app: these admin panels manage the host machine or download
++     updates; neither exists here. */
++  [data-target="section-update"], [data-target="section-extension-updates"],
++  [data-target="section-tunnel"], [data-target="section-push"],
++  [data-target="section-large-server"], [data-target="section-call-settings"],
++  [data-target="section-desktop-app"], [data-target="section-connectivity"],
++  #section-update, #section-extension-updates, #section-tunnel, #section-push,
++  #section-large-server, #section-call-settings, #section-desktop-app,
++  #section-connectivity { display: none !important; }
++`
++document.head.appendChild(style)
++
++let openLink = null
++import('acde:open')
++  .then((module) => { openLink = module.open || module.default || null })
++  .catch(() => { /* not running in Dopame (plain browser preview) */ })
++
++document.addEventListener('click', (event) => {
++  const anchor = event.target instanceof Element ? event.target.closest('a[href]') : null
++  if (!anchor) return
++  let url
++  try { url = new URL(anchor.getAttribute('href'), location.href) } catch { return }
++  if (url.protocol !== 'http:' && url.protocol !== 'https:') return
++  if (url.origin === location.origin) return
++  event.preventDefault()
++  event.stopPropagation()
++  if (openLink) openLink({ kind: 'open-link', url: url.href }).catch(() => {})
++  else window.open(url.href, '_blank', 'noopener,noreferrer')
++}, true)
+-- 
+2.50.1 (Apple Git-155)
+
