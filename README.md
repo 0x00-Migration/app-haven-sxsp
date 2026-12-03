@@ -31,6 +31,7 @@
 4. 页面限制适配：没有 Service Worker、WebRTC、MediaSource；`confirm()`/`prompt()` 换成页面内对话框；去掉语音与屏幕共享入口（不在验收清单内）。待做。
 5. 外部链接：应用窗口没有地址栏，在页面内提供“用浏览器打开”的入口。待做。
 6. 打包清单：静态资源走 `public` 配置进 `web/`；插件/主题目录改到可写的数据目录；Socket.IO 客户端随包（`public/js/socket.io.min.js`）。已完成（`patches/0002`）。
+7. 样式：Dopame 渲染器不跟进 `@import`，后端把 `style.css` 的导入按原顺序内联到 `/css/haven.css`，页面改用它。已完成（`patches/0003`）。
 
 ## 服务
 

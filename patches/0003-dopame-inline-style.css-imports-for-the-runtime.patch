@@ -1,0 +1,134 @@
+From 1c95297e5c9284c62ffc85a3ffebb4f831fac9a1 Mon Sep 17 00:00:00 2001
+From: sxsp <gzsxsp@163.com>
+Date: Thu, 3 Dec 2026 14:58:35 +0800
+Subject: [PATCH 3/3] dopame: inline style.css imports for the runtime
+
+The Dopame renderer parses CSS but does not fetch @import rules, which left every page unstyled. Serve the same URL as a composed stylesheet and point the pages at it.
+---
+ public/app.html           |  2 +-
+ public/games/flappy.html  |  2 +-
+ public/index.html         |  2 +-
+ public/theme-preview.html |  2 +-
+ server.js                 |  3 +++
+ src/styleBundle.js        | 43 +++++++++++++++++++++++++++++++++++++++
+ 6 files changed, 50 insertions(+), 4 deletions(-)
+ create mode 100644 src/styleBundle.js
+
+diff --git a/public/app.html b/public/app.html
+index d563b25..b084f1b 100644
+--- a/public/app.html
++++ b/public/app.html
+@@ -10,7 +10,7 @@
+   <link rel="manifest" href="/manifest.webmanifest">
+   <title>Haven</title>
+   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cG9seWdvbiBwb2ludHM9IjUwLDMgOTMsMjggOTMsNzIgNTAsOTcgNyw3MiA3LDI4IiBmaWxsPSJub25lIiBzdHJva2U9IiM2YjRmZGIiIHN0cm9rZS13aWR0aD0iOCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjx0ZXh0IHg9IjUwIiB5PSI2MyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsLEhlbHZldGljYSxzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iYm9sZCIgZm9udC1zaXplPSIzOCIgZmlsbD0iIzZiNGZkYiIgb3BhY2l0eT0iMC45NSI+SDwvdGV4dD48L3N2Zz4=">
+-  <link rel="stylesheet" href="/css/style.css?v=4.31.7440">
++  <link rel="stylesheet" href="/css/haven.css?v=4.31.7440">
+   <script src="/js/theme-compat.js?v=4.24.18"></script>
+   <script src="/js/theme-init.js?v=4.27.20"></script>
+ </head>
+diff --git a/public/games/flappy.html b/public/games/flappy.html
+index 66b5187..0c5980a 100644
+--- a/public/games/flappy.html
++++ b/public/games/flappy.html
+@@ -4,7 +4,7 @@
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title data-i18n="games.flappy.page_title">Shippy Container | Haven</title>
+-  <link rel="stylesheet" href="/css/style.css">
++  <link rel="stylesheet" href="/css/haven.css">
+   <script src="/js/i18n.js"></script>
+   <script src="/games/flappy.js"></script>
+   <style>
+diff --git a/public/index.html b/public/index.html
+index 4e7af3b..e344a2d 100644
+--- a/public/index.html
++++ b/public/index.html
+@@ -6,7 +6,7 @@
+   <link rel="manifest" href="/manifest.webmanifest">
+   <title data-i18n="auth.page_title">Haven | Login</title>
+   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cG9seWdvbiBwb2ludHM9IjUwLDMgOTMsMjggOTMsNzIgNTAsOTcgNyw3MiA3LDI4IiBmaWxsPSJub25lIiBzdHJva2U9IiM2YjRmZGIiIHN0cm9rZS13aWR0aD0iOCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjx0ZXh0IHg9IjUwIiB5PSI2MyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsLEhlbHZldGljYSxzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iYm9sZCIgZm9udC1zaXplPSIzOCIgZmlsbD0iIzZiNGZkYiIgb3BhY2l0eT0iMC45NSI+SDwvdGV4dD48L3N2Zz4=">
+-  <link rel="stylesheet" href="/css/style.css?v=4.31.7440">
++  <link rel="stylesheet" href="/css/haven.css?v=4.31.7440">
+   <script src="/js/theme-compat.js"></script>
+   <script src="/js/theme-init.js"></script>
+ </head>
+diff --git a/public/theme-preview.html b/public/theme-preview.html
+index eb5de7c..6225ed7 100644
+--- a/public/theme-preview.html
++++ b/public/theme-preview.html
+@@ -10,7 +10,7 @@
+   
+   <title>Haven</title>
+   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cG9seWdvbiBwb2ludHM9IjUwLDMgOTMsMjggOTMsNzIgNTAsOTcgNyw3MiA3LDI4IiBmaWxsPSJub25lIiBzdHJva2U9IiM2YjRmZGIiIHN0cm9rZS13aWR0aD0iOCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjx0ZXh0IHg9IjUwIiB5PSI2MyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsLEhlbHZldGljYSxzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iYm9sZCIgZm9udC1zaXplPSIzOCIgZmlsbD0iIzZiNGZkYiIgb3BhY2l0eT0iMC45NSI+SDwvdGV4dD48L3N2Zz4=">
+-  <link rel="stylesheet" href="css/style.css">
++  <link rel="stylesheet" href="/css/haven.css">
+   
+   
+ <style id="haven-password-eye-style">
+diff --git a/server.js b/server.js
+index 7852bc1..ad165d8 100644
+--- a/server.js
++++ b/server.js
+@@ -701,6 +701,9 @@ if (RUFFLE_DIR) {
+ app.use('/games/roms', express.static(GAMES_ROMS_DIR, { dotfiles: 'deny', maxAge: 0 }));
+ 
+ // ── Static files with caching ────────────────────────────
++// The runtime does not follow @import, so style.css is served with its
++// imports inlined (see src/styleBundle.js) before the static mount.
++app.get('/css/haven.css', require('./src/styleBundle')(WEB_ROOT));
+ app.use(express.static(path.join(WEB_ROOT), {
+   dotfiles: 'deny',       // block .env, .git, etc.
+   etag: true,             // ETag for conditional requests
+diff --git a/src/styleBundle.js b/src/styleBundle.js
+new file mode 100644
+index 0000000..66c3abe
+--- /dev/null
++++ b/src/styleBundle.js
+@@ -0,0 +1,43 @@
++'use strict';
++
++// The Dopame renderer parses stylesheets but does not resolve @import, and
++// Haven's whole design lives in css/style.css's imports. Serve that one URL
++// with its imports inlined, in the same order, so the cascade is unchanged.
++// Static files still serve every other .css.
++const fs = require('fs');
++const path = require('path');
++
++const IMPORT_RE = /@import\s+url\(\s*['"]?\/css\/([^'")?\s]+)(?:\?[^'")]*)?['"]?\s*\)\s*;/g;
++const MAX_DEPTH = 4;
++
++module.exports = function styleBundle(webRoot) {
++  const cssDir = path.join(webRoot, 'css');
++  const cache = new Map(); // absolute path -> { mtimeMs, text }
++
++  function read(file) {
++    if (file.includes('/') || file.includes('\\')) throw new Error('bad stylesheet name');
++    const filePath = path.join(cssDir, file);
++    const stat = fs.statSync(filePath);
++    const hit = cache.get(filePath);
++    if (hit && hit.mtimeMs === stat.mtimeMs) return hit.text;
++    const text = fs.readFileSync(filePath, 'utf8').replace(/^\uFEFF/, '');
++    cache.set(filePath, { mtimeMs: stat.mtimeMs, text });
++    return text;
++  }
++
++  function expand(text, depth) {
++    if (depth >= MAX_DEPTH) return text;
++    return text.replace(IMPORT_RE, (match, file) => {
++      try { return expand(read(file), depth + 1); } catch { return ''; }
++    });
++  }
++
++  return function serveStyleBundle(req, res) {
++    try {
++      res.type('text/css').set('Cache-Control', 'no-cache').send(expand(read('style.css'), 0));
++    } catch (err) {
++      console.warn('[css] style bundle unavailable:', err.message);
++      res.status(500).type('text/plain').send('styles unavailable');
++    }
++  };
++};
+-- 
+2.50.1 (Apple Git-155)
+
