@@ -1,6 +1,6 @@
 # Haven for Dopame OS
 
-> 迁移进行中：本 README 随实现更新。当前 `upstream/` 尚未改动，`patches/` 还没有补丁，`src/` 仍是 acdev 模板页面。
+> 迁移进行中：已完成阶段 1（`bun:sqlite`），`src/` 仍是 acdev 模板；运行时适配从阶段 2 开始。
 
 ## 原项目
 
@@ -16,14 +16,15 @@
 
 | 项 | 状态 |
 | --- | --- |
-| `upstream/` 子模块固定到 v4.31.1 | 完成 |
+| `upstream/` 子模块固定到 v4.31.1（fork `sxsp/Haven` 的 `dopame` 分支） | 完成 |
 | 根目录 `README.md`、`LICENSE`、`.gitignore`（忽略 `local_docs/`） | 完成 |
-| `patches/`、`src/` 适配层、`acde.config.jsonc` 后端 | 未开始（`src/` 仍是 acdev 模板） |
+| 数据层：`better-sqlite3` → Bun 内置 `bun:sqlite` | 完成（`patches/0001-bun-sqlite.patch`） |
+| `src/` 适配层、`acde.config.jsonc` 后端 | 未开始（`src/` 仍是 acdev 模板） |
 
 迁移按“一个补丁一件事”拆分，落地后在本节登记补丁文件名与原因：
 
 1. 后端适配：Haven 的 `server.js` 由 Dopame 的 Bun 后端入口拉起；数据、上传、证书等目录改到应用数据目录；`listen()` 交给运行时改写为 `$ACDE_APP_SOCKETS` 下的 AF_UNIX 套接字。
-2. 数据库：默认 SQLite 改为随包 PostgreSQL（后端作为子进程启动；`unix_socket_directories` 指向 `$ACDE_APP_SOCKETS`，客户端 host 指同一目录；首次启动在应用数据目录 `initdb`）。
+2. 数据库：继续用 SQLite，驱动从 `better-sqlite3` 换成 Bun 内置 `bun:sqlite`（进程内，无随包服务；数据文件在应用数据目录）。
 3. 浏览器加密：Dopame 的 `crypto.subtle` 只提供 `digest`，把 `public/js/auth.js`、`public/js/e2e.js`、`public/js/e2e-group.js` 里的 PBKDF2、ECDH、ECDSA、AES-GCM 换成纯 JavaScript 实现，保持密文格式与密钥流程不变。
 4. 页面限制适配：没有 Service Worker、WebRTC、MediaSource；`confirm()`/`prompt()` 换成页面内对话框；去掉语音与屏幕共享入口（不在验收清单内）。
 5. 外部链接：应用窗口没有地址栏，在页面内提供“用浏览器打开”的入口。

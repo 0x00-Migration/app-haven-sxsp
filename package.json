@@ -7,6 +7,27 @@
     "build": "acdev build",
     "check": "acdev check"
   },
+  "dependencies": {
+    "@ruffle-rs/ruffle": "0.6.0",
+    "adm-zip": "^0.6.0",
+    "archiver": "^7.0.1",
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.1",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "localtunnel": "^2.0.2",
+    "multer": "^2.5.0",
+    "music-metadata": "^11.16.0",
+    "otpauth": "^9.5.0",
+    "qrcode": "^1.5.4",
+    "semver": "^7.7.4",
+    "socket.io": "^4.8.1",
+    "web-push": "^3.6.7",
+    "ws": "^8.18.3",
+    "yauzl": "^3.4.0"
+  },
   "devDependencies": {
     "@acde/api": "https://pkgs.dopame.ai/acdev/0.1.3/acde-api-0.1.3.tar.gz"
   },

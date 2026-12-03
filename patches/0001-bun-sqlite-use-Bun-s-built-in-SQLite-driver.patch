@@ -1,0 +1,112 @@
+From 4bc0a73c2940c94e08278c8bb4675099a74ffbc4 Mon Sep 17 00:00:00 2001
+From: sxsp <gzsxsp@163.com>
+Date: Thu, 3 Dec 2026 14:39:23 +0800
+Subject: [PATCH] bun-sqlite: use Bun's built-in SQLite driver
+
+Replace the better-sqlite3 native module (unloadable on Bun) with bun:sqlite. Add the db.pragma() compatibility shim, route the backup helpers through openSqlite(), and drop the dependency.
+---
+ package.json         |  2 --
+ src/db/sqlite.js     | 18 ++++++++++++++++--
+ src/routes/backup.js | 12 ++++++------
+ 3 files changed, 22 insertions(+), 10 deletions(-)
+
+diff --git a/package.json b/package.json
+index 2f91e9c..8381858 100644
+--- a/package.json
++++ b/package.json
+@@ -17,7 +17,6 @@
+     "adm-zip": "^0.6.0",
+     "archiver": "^7.0.1",
+     "bcryptjs": "^2.4.3",
+-    "better-sqlite3": "^12.11.1",
+     "dotenv": "^16.4.7",
+     "express": "^4.21.2",
+     "express-rate-limit": "^7.5.1",
+@@ -48,7 +47,6 @@
+     "socket.io-client": "^4.8.1"
+   },
+   "allowScripts": {
+-    "better-sqlite3": true,
+     "esbuild": true
+   }
+ }
+diff --git a/src/db/sqlite.js b/src/db/sqlite.js
+index bc1233d..c35fffe 100644
+--- a/src/db/sqlite.js
++++ b/src/db/sqlite.js
+@@ -6,7 +6,7 @@
+ // gives converted callers real promises for get/all/run, including failures.
+ // SQLite work still runs on the main thread; a worker driver can come later.
+ 
+-const Database = require('better-sqlite3');
++const { Database } = require('bun:sqlite');
+ const path = require('path');
+ 
+ // ── Prepared-statement cache ──────────────────────────────
+@@ -101,6 +101,20 @@ class SqliteDatabase extends Database {
+     }
+   }
+ 
++  // better-sqlite3 exposes db.pragma(); Bun's built-in SQLite does not.
++  // Query-style PRAGMAs return their rows, assignment-style ones return [].
++  // Startup pragmas are best-effort: an option this SQLite build lacks must
++  // not stop the server (the old driver only failed on a real open error).
++  pragma(text) {
++    const sql = 'PRAGMA ' + String(text);
++    try {
++      return this.query(sql).all();
++    } catch {
++      try { this.run(sql); } catch { /* unsupported option: keep the defaults */ }
++      return [];
++    }
++  }
++
+   // ── Statement cache: intercept db.prepare() ──────────
+   prepare(sql) {
+     let stmt = this._stmtCache.get(sql);
+@@ -149,4 +163,4 @@ class SqliteDatabase extends Database {
+   }
+ }
+ 
+-module.exports = { SqliteDatabase };
++module.exports = { SqliteDatabase, openSqlite: (filename) => new SqliteDatabase(filename) };
+diff --git a/src/routes/backup.js b/src/routes/backup.js
+index eccbd11..a991e09 100644
+--- a/src/routes/backup.js
++++ b/src/routes/backup.js
+@@ -143,8 +143,8 @@ module.exports = function registerBackup(deps) {
+           try { db.exec('PRAGMA wal_checkpoint(TRUNCATE)'); } catch { /* optional tidy-up; VACUUM INTO reads a consistent snapshot either way */ }
+           const safePath = tmpDb.replace(/'/g, "''");
+           db.prepare(`VACUUM INTO '${safePath}'`).run();
+-          const Database = require('better-sqlite3');
+-          const tmp = new Database(tmpDb);
++          const { openSqlite } = require('../db/sqlite');
++          const tmp = openSqlite(tmpDb);
+           try {
+             // Two-factor secrets and one-time codes never leave the server. With
+             // someone's secret, whoever held the backup could make their codes,
+@@ -230,8 +230,8 @@ module.exports = function registerBackup(deps) {
+   // The restore replaces the database, log included, so its own entry is
+   // written into the restored copy before the swap.
+   function auditRestoreInto(dbFile, user, manifest) {
+-    const Database = require('better-sqlite3');
+-    const restored = new Database(dbFile);
++    const { openSqlite } = require('../db/sqlite');
++    const restored = openSqlite(dbFile);
+     try {
+       const hasLog = restored.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'audit_log'").get();
+       if (!hasLog) return;
+@@ -244,8 +244,8 @@ module.exports = function registerBackup(deps) {
+   }
+ 
+   function markRestoredMedia(dbFile) {
+-    const Database = require('better-sqlite3');
+-    const restored = new Database(dbFile);
++    const { openSqlite } = require('../db/sqlite');
++    const restored = openSqlite(dbFile);
+     try {
+       restored.prepare("DELETE FROM server_settings WHERE key = 'media_index_built'").run();
+       restored.prepare("INSERT OR REPLACE INTO server_settings (key, value) VALUES ('media_restore_pending', '1')").run();
+-- 
+2.50.1 (Apple Git-155)
+
