@@ -1,0 +1,34 @@
+From ff60590f5aa2bfd949422f1d6b5a137cf2057e96 Mon Sep 17 00:00:00 2001
+From: sxsp <gzsxsp@163.com>
+Date: Thu, 3 Dec 2026 16:43:49 +0800
+Subject: [PATCH 12/12] dopame: stop the Embers theme from dropping frames
+
+The runtime repaints the three animated full-window gradients every frame; keep the campfire glow static so the sign-in page stays at 60fps.
+---
+ public/js/dopame-platform.js | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/public/js/dopame-platform.js b/public/js/dopame-platform.js
+index b132369..9fb49d3 100644
+--- a/public/js/dopame-platform.js
++++ b/public/js/dopame-platform.js
+@@ -68,6 +68,16 @@ style.textContent = `
+   }
+   .profile-popup { contain: paint; overscroll-behavior: contain; }
+ 
++  /* The Dark Souls (Embers) theme animates three full-window gradients;
++     the runtime repaints them on every frame and drops the sign-in page to
++     ~40fps. Keep the static campfire glow, drop the flicker. */
++  [data-theme="darksouls"] .fx-ds-fireline,
++  [data-theme="darksouls"] .fx-ds-ambient,
++  [data-theme="darksouls"] .fx-main-layer,
++  [data-theme="darksouls"] .main::before,
++  [data-theme="darksouls"] .main::after,
++  [data-theme="darksouls"] .sidebar::after { animation: none !important; }
++
+   /* Packaged app: these admin panels manage the host machine or download
+      updates; neither exists here. */
+   [data-target="section-update"], [data-target="section-extension-updates"],
+-- 
+2.50.1 (Apple Git-155)
+
