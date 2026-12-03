@@ -1,7 +1,7 @@
 From 1c95297e5c9284c62ffc85a3ffebb4f831fac9a1 Mon Sep 17 00:00:00 2001
 From: sxsp <gzsxsp@163.com>
 Date: Thu, 3 Dec 2026 14:58:35 +0800
-Subject: [PATCH 03/13] dopame: inline style.css imports for the runtime
+Subject: [PATCH 03/14] dopame: inline style.css imports for the runtime
 
 The Dopame renderer parses CSS but does not fetch @import rules, which left every page unstyled. Serve the same URL as a composed stylesheet and point the pages at it.
 ---

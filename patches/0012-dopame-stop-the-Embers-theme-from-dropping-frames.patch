@@ -1,7 +1,7 @@
 From ff60590f5aa2bfd949422f1d6b5a137cf2057e96 Mon Sep 17 00:00:00 2001
 From: sxsp <gzsxsp@163.com>
 Date: Thu, 3 Dec 2026 16:43:49 +0800
-Subject: [PATCH 12/13] dopame: stop the Embers theme from dropping frames
+Subject: [PATCH 12/14] dopame: stop the Embers theme from dropping frames
 
 The runtime repaints the three animated full-window gradients every frame; keep the campfire glow static so the sign-in page stays at 60fps.
 ---

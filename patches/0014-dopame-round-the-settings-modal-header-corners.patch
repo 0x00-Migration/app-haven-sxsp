@@ -1,0 +1,32 @@
+From 30ab7354f4e57100d82f0be6169e9c4656888feb Mon Sep 17 00:00:00 2001
+From: sxsp <gzsxsp@163.com>
+Date: Thu, 3 Dec 2026 16:53:02 +0800
+Subject: [PATCH 14/14] dopame: round the settings modal header corners
+
+The sticky opaque header painted square corners over the modal's rounded top; give the header and layout their own radii.
+---
+ public/js/dopame-platform.js | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/public/js/dopame-platform.js b/public/js/dopame-platform.js
+index bd07184..efc1c97 100644
+--- a/public/js/dopame-platform.js
++++ b/public/js/dopame-platform.js
+@@ -81,6 +81,14 @@ style.textContent = `
+      over the page (opaque black) instead of behind it. Hide the canvas and
+      keep the static glow gradients. */
+   #fx-ds-embers { display: none !important; }
++  /* The settings header is a sticky opaque band; the runtime paints its
++     square corners over the modal's rounded top. Round the band itself (and
++     the bottom of the layout) instead of relying on the parent clip. */
++  #settings-modal .settings-header { border-radius: 0.75rem 0.75rem 0 0; }
++  #settings-modal .settings-layout {
++    border-radius: 0 0 0.75rem 0.75rem;
++    overflow: hidden;
++  }
+ 
+   /* Packaged app: these admin panels manage the host machine or download
+      updates; neither exists here. */
+-- 
+2.50.1 (Apple Git-155)
+
