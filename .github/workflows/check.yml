@@ -23,10 +23,37 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          submodules: recursive
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.5
+      # The upstream 0.1.3 installer expects libexec/acde, but the published
+      # runtime archive holds libexec/acdev (the name the 0.1.3 CLI looks for).
+      # Install the same archives by hand so CI does not depend on that bug.
       - name: Install acdev
         run: |
-          curl -fsSL https://pkgs.dopame.ai/acdev/install.sh | sh -s -- --version "$ACDEV_VERSION" --no-modify-path
+          set -euo pipefail
+          V="$ACDEV_VERSION"
+          DIST="https://pkgs.dopame.ai/acdev/$V"
+          DIR="$RUNNER_TEMP/acdev-install"
+          mkdir -p "$DIR"
+          cd "$DIR"
+          RT="acdevrt-x86_64-unknown-linux-gnu.tar.zst"
+          TOOLS="acdevtools-x86_64-unknown-linux-gnu.tar.zst"
+          curl -fsSLO "$DIST/acdev-$V.tar.gz"
+          curl -fsSLO "$DIST/$RT"
+          curl -fsSLO "$DIST/$TOOLS"
+          curl -fsSL "$DIST/SHA256SUMS" -o SHA256SUMS
+          sha256sum -c SHA256SUMS --ignore-missing
+
+          ROOT="$HOME/.acdev/versions/$V"
+          mkdir -p "$ROOT/libexec"
+          tar -xzf "acdev-$V.tar.gz"
+          cp -a "acdev-$V/." "$ROOT/"
+          tar --zstd -xf "$RT" -C "$ROOT/libexec"
+          tar --zstd -xf "$TOOLS" -C "$ROOT/libexec"
+          ln -sfn "versions/$V" "$HOME/.acdev/current"
+          ln -sfn "current/bin" "$HOME/.acdev/bin"
           echo "$HOME/.acdev/bin" >> "$GITHUB_PATH"
       - run: acdev --version
       - run: bun install --frozen-lockfile
