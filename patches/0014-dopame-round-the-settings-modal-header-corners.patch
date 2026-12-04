@@ -1,7 +1,7 @@
 From 30ab7354f4e57100d82f0be6169e9c4656888feb Mon Sep 17 00:00:00 2001
 From: sxsp <gzsxsp@163.com>
 Date: Thu, 3 Dec 2026 16:53:02 +0800
-Subject: [PATCH 14/14] dopame: round the settings modal header corners
+Subject: [PATCH 14/15] dopame: round the settings modal header corners
 
 The sticky opaque header painted square corners over the modal's rounded top; give the header and layout their own radii.
 ---

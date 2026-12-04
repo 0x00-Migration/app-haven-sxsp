@@ -1,7 +1,7 @@
 From 38a1d9e112cf5409fc07c342637c0179823c4649 Mon Sep 17 00:00:00 2001
 From: sxsp <gzsxsp@163.com>
 Date: Thu, 3 Dec 2026 16:46:33 +0800
-Subject: [PATCH 13/14] dopame: keep the Embers canvas behind the page
+Subject: [PATCH 13/15] dopame: keep the Embers canvas behind the page
 
 The runtime paints the fixed ember canvas over the login content. Hide it; the static glow gradients still carry the theme.
 ---

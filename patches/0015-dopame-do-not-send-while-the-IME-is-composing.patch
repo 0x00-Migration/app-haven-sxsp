@@ -1,0 +1,63 @@
+From 0a980a3d402f87eb030572aa9f676060966731c1 Mon Sep 17 00:00:00 2001
+From: sxsp <gzsxsp@163.com>
+Date: Fri, 4 Dec 2026 14:13:52 +0800
+Subject: [PATCH 15/15] dopame: do not send while the IME is composing
+
+Enter commits an IME composition; guard the composer, autocomplete, message edit and DM PiP handlers with isComposing/keyCode 229.
+---
+ public/js/modules/app-composer.js        | 5 +++++
+ public/js/modules/app-message-content.js | 1 +
+ public/js/modules/app-pip-panels.js      | 2 ++
+ 3 files changed, 8 insertions(+)
+
+diff --git a/public/js/modules/app-composer.js b/public/js/modules/app-composer.js
+index 826b559..c5230e4 100644
+--- a/public/js/modules/app-composer.js
++++ b/public/js/modules/app-composer.js
+@@ -26,6 +26,10 @@ _bindComposer() {
+   }
+ 
+   msgInput.addEventListener('keydown', (e) => {
++    // Enter while an IME is composing commits the composition; it must not
++    // send the message or pick an autocomplete entry.
++    if (e.isComposing || e.keyCode === 229) return;
++
+     // If emoji dropdown is visible, hijack arrow keys, enter, tab, escape
+     const emojiDd = document.getElementById('emoji-dropdown');
+     if (emojiDd && emojiDd.style.display !== 'none') {
+@@ -348,6 +352,7 @@ _bindComposerModals() {
+ // Shared keydown handler for any input that supports @mention / :emoji /
+ // /slash autocomplete. Returns true if the event was consumed. (#5296)
+ _handleAutocompleteKeydown(e) {
++  if (e.isComposing || e.keyCode === 229) return false;
+   const emojiDd = document.getElementById('emoji-dropdown');
+   if (emojiDd && emojiDd.style.display !== 'none') {
+     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+diff --git a/public/js/modules/app-message-content.js b/public/js/modules/app-message-content.js
+index 7ed3bbb..0a6665d 100644
+--- a/public/js/modules/app-message-content.js
++++ b/public/js/modules/app-message-content.js
+@@ -1187,6 +1187,7 @@ _startEditMessage(msgEl, msgId) {
+ 
+   textarea.addEventListener('keydown', (e) => {
+     e.stopPropagation();
++    if (e.isComposing || e.keyCode === 229) return;
+ 
+     // Ctrl/Cmd+E toggles the emoji picker for this edit. The global shortcut
+     // in app-ui.js can't fire here because we stopPropagation above, so it's
+diff --git a/public/js/modules/app-pip-panels.js b/public/js/modules/app-pip-panels.js
+index 0c1d133..ad812d9 100644
+--- a/public/js/modules/app-pip-panels.js
++++ b/public/js/modules/app-pip-panels.js
+@@ -34,6 +34,8 @@ _bindThreadAndDmPanels() {
+   if (dmPipSend) dmPipSend.addEventListener('click', () => this._sendDMPiPMessage?.());
+   const dmPipInput = document.getElementById('dm-pip-input');
+   if (dmPipInput) dmPipInput.addEventListener('keydown', (e) => {
++    // Enter during an IME composition commits the composition, not the message.
++    if (e.isComposing || e.keyCode === 229) return;
+     // Autocomplete navigation/insert hijacks first. (#5296)
+     if (this._handleAutocompleteKeydown(e)) return;
+     if (this._composerListKey(e, dmPipInput)) return;
+-- 
+2.50.1 (Apple Git-155)
+
